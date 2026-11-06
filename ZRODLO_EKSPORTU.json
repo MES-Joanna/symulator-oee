@@ -1,0 +1,12 @@
+{
+  "export_date": "2026-11-06",
+  "source_version": 1,
+  "source_commit": "ea31b5b32c79709cf28374bed955d7e438684865",
+  "application_files_unchanged": true,
+  "sha256": {
+    "app.js": "ccbf59f6c883e8812f55d7bce309f167a75d0ba04ab178b3539c4d0354fbeace",
+    "engine.mjs": "e1a3735c83373abc802f1b7a2804ad4e934b3002c402ede0f82b1c9f4d19cffc",
+    "index.html": "c8f12c317df0501a3378bb0f97a79d39e8b510f32ba371c0c86aabb064617014",
+    "style.css": "5a869c024a2cdad471624f89654826f43377d5eb8b41ecc577d2595868053caf"
+  }
+}

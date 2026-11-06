@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#153d36">
+  <meta name="description" content="Interaktywne laboratorium OEE dla MES. Zmieniaj dane, symuluj straty i analizuj dostępność, wydajność oraz jakość.">
+  <title>Symulator OEE dla MES</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-8z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16M3 3h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v16h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 22h8m-4-5v5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5M12 12v10M7 5l9 5"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0M12 13l5-5"/><circle cx="12" cy="13" r="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+</defs></svg>
+<a class="skip" href="#symulator">Przejdź do symulatora</a>
+<aside class="sidebar">
+  <a class="brand" href="#symulator"><span class="brand-icon"><svg><use href="#i-grid"/></svg></span><span>MES<span class="brand-sub">laboratorium</span></span></a>
+  <div class="nav-caption">PRZESTRZEŃ DO NAUKI</div>
+  <nav aria-label="Nawigacja po symulatorze">
+    <a class="nav-link active" href="#symulator"><svg><use href="#i-grid"/></svg>Symulator<span class="nav-no">01</span></a>
+    <a class="nav-link" href="#straty"><svg><use href="#i-bolt"/></svg>Scenariusze strat<span class="nav-no">02</span></a>
+    <a class="nav-link" href="#cwiczenie"><svg><use href="#i-book"/></svg>Ćwiczenie<span class="nav-no">03</span></a>
+    <a class="nav-link" href="#metodyka"><svg><use href="#i-info"/></svg>Jak liczymy?<span class="nav-no">04</span></a>
+  </nav>
+  <div class="sidebar-note"><span class="small-dot"></span> OD LICZB DO WNIOSKÓW<p>Najpierw zrozum przyczynę.<br>Potem szukaj poprawy.</p><div class="sidebar-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="private-note"><svg><use href="#i-lock"/></svg>Prywatne laboratorium</div>
+</aside>
+<main>
+  <div id="sticky-results" class="sticky-results" aria-label="Wyniki podczas przewijania" hidden><span class="sticky-label"><span class="small-dot"></span>WYNIK NA ŻYWO</span><div><span>A</span><strong id="sticky-A"></strong></div><div><span>P</span><strong id="sticky-P"></strong></div><div><span>Q</span><strong id="sticky-Q"></strong></div><div class="sticky-oee"><span>OEE</span><strong id="sticky-OEE"></strong></div><a href="#symulator" aria-label="Wróć do danych">Do danych ↑</a></div>
+  <header class="topbar"><div class="breadcrumb">SYSTEMY MES <span>/</span> INTERAKTYWNE LABORATORIUM</div><button class="button button-light" id="projector" aria-pressed="false"><svg><use href="#i-screen"/></svg>Tryb projektora</button></header>
+  <section id="symulator" class="section first-section">
+    <div class="hero"><div><div class="eyebrow"><span class="small-dot"></span> UCZ SIĘ PRZEZ EKSPERYMENT</div><h1>Symulator OEE <span>dla MES</span></h1><p>Zmieniaj dane. Zobacz wpływ strat. Zrozum proces.</p></div><div class="live-tag"><span class="small-dot"></span>Obliczenia na żywo</div></div>
+    <div class="metrics" aria-label="Bieżące wskaźniki OEE">
+      <article class="metric" data-metric="A"><div class="metric-heading"><span class="metric-letter amber">A</span><span>Dostępność</span></div><div class="metric-value" id="value-A">87,50<span>%</span></div><div class="meter"><i id="bar-A"></i></div><div class="metric-detail" id="detail-A"></div><div class="metric-delta" id="delta-A"></div></article>
+      <article class="metric" data-metric="P"><div class="metric-heading"><span class="metric-letter blue">P</span><span>Wydajność</span></div><div class="metric-value" id="value-P">92,86<span>%</span></div><div class="meter"><i id="bar-P"></i></div><div class="metric-detail" id="detail-P"></div><div class="metric-delta" id="delta-P"></div></article>
+      <article class="metric" data-metric="Q"><div class="metric-heading"><span class="metric-letter violet">Q</span><span>Jakość</span></div><div class="metric-value" id="value-Q">95,00<span>%</span></div><div class="meter"><i id="bar-Q"></i></div><div class="metric-detail" id="detail-Q"></div><div class="metric-delta" id="delta-Q"></div></article>
+      <article class="metric metric-oee" data-metric="OEE"><div class="metric-heading"><span class="oee-dot"></span><span>OEE</span><span class="metric-tiny">A × P × Q</span></div><div class="metric-value" id="value-OEE">77,19<span>%</span></div><div class="meter"><i id="bar-OEE"></i></div><div class="metric-detail" id="detail-OEE">Efektywność całkowita</div><div class="metric-delta" id="delta-OEE"></div></article>
+    </div>
+    <div id="validation" class="validation" role="status" hidden></div>
+    <div class="workspace-grid">
+      <article class="panel data-panel">
+        <div class="panel-header"><div><h2>Dane procesu</h2><p>Jedna zmiana produkcyjna. Twoje parametry.</p></div><button id="reset" class="icon-button" aria-label="Przywróć przykład 77,19%" title="Przywróć przykład"><svg><use href="#i-reset"/></svg></button></div>
+        <div class="preset-row"><label for="preset">Wczytaj przykład</label><select id="preset"><option value="example">Zmiana produkcyjna · 77,19%</option><option value="perfect">Produkcja idealna · 100%</option><option value="quality">Bez braków jakościowych · 81,25%</option><option value="stopped">Całkowity postój · 0%</option><option value="custom" disabled>Własne dane</option></select></div>
+        <div class="data-group"><div class="group-heading"><svg><use href="#i-clock"/></svg>Czas<span>minuty</span></div><div class="input-grid">
+          <div class="field"><label for="planned">Czas planowany</label><div class="number-wrap"><input id="planned" type="number" min="1" max="10080" step="1" inputmode="decimal"><span>min</span></div><input type="range" id="planned-range" aria-label="Czas planowany — suwak" min="30" max="720" step="1"><small>Po odjęciu czasu bez planu produkcji</small></div>
+          <div class="field"><label for="run">Czas pracy</label><div class="number-wrap"><input id="run" type="number" min="0" step="1" inputmode="decimal"><span>min</span></div><input type="range" id="run-range" aria-label="Czas pracy — suwak" min="0" max="480" step="1"><small>Rzeczywista praca w czasie planowanym</small></div>
+        </div></div>
+        <div class="data-group"><div class="group-heading"><svg><use href="#i-box"/></svg>Produkcja<span>sztuki</span></div><div class="input-grid">
+          <div class="field"><label for="total">Wyprodukowane sztuki</label><div class="number-wrap"><input id="total" type="number" min="0" step="1" inputmode="numeric"><span>szt.</span></div><input type="range" id="total-range" aria-label="Wyprodukowane sztuki — suwak" min="0" max="20000" step="1"><small>Wszystkie sztuki, razem z brakami</small></div>
+          <div class="field"><label for="good">Dobre sztuki</label><div class="number-wrap"><input id="good" type="number" min="0" step="1" inputmode="numeric"><span>szt.</span></div><input type="range" id="good-range" aria-label="Dobre sztuki — suwak" min="0" max="15600" step="1"><small>Zgodne za pierwszym przejściem</small></div>
+        </div></div>
+        <div class="data-group"><div class="group-heading"><svg><use href="#i-speed"/></svg>Prędkość<span>sztuki / minutę</span></div><div class="input-grid">
+          <div class="field"><label for="ideal">Prędkość idealna</label><div class="number-wrap"><input id="ideal" type="number" min="0.01" step="0.1" inputmode="decimal"><span>szt./min</span></div><input type="range" id="ideal-range" aria-label="Prędkość idealna — suwak" min="1" max="100" step="0.5"><small>Osiągalna w optymalnych warunkach</small></div>
+          <div class="field"><label for="actual">Prędkość rzeczywista <span class="linked-label">↔</span></label><div class="number-wrap"><input id="actual" type="number" min="0" step="any" inputmode="decimal"><span>szt./min</span></div><input type="range" id="actual-range" aria-label="Prędkość rzeczywista — suwak" min="0" max="100" step="0.1"><small>Wyprodukowane sztuki ÷ czas pracy</small></div>
+        </div></div>
+        <div class="input-note"><svg><use href="#i-info"/></svg><p id="input-note">Zmiana prędkości rzeczywistej przelicza liczbę sztuk, zachowując udział dobrych. Sztuki zaokrąglamy do liczb całkowitych.</p></div>
+      </article>
+      <div class="analysis-column">
+        <article class="panel loss-panel"><div class="panel-header"><div><span class="eyebrow">OBRAZ CAŁEJ ZMIANY</span><h2>Gdzie znika czas?</h2></div><span class="mini-badge" id="planned-badge">480 min</span></div><p class="muted">Czas planowany rozłożony na efekt i straty.</p><div class="time-strip" id="time-strip" role="img" aria-label="Podział czasu planowanego"></div><div id="loss-legend" class="loss-legend"></div><div class="equivalent-note">Straty prędkości i jakości to równoważniki czasu przy prędkości idealnej.</div></article>
+        <article class="insight-panel"><div class="insight-icon"><svg><use href="#i-bolt"/></svg></div><span class="eyebrow">ZATRZYMAJ SIĘ I POMYŚL</span><h3 id="insight-title">Najniższa jest dostępność.</h3><p id="insight-text">Sprawdź przyczyny i długość zatrzymań. Sam wynik nie wyznacza jeszcze priorytetu.</p><a href="#cwiczenie">Przejdź do ćwiczenia<svg><use href="#i-arrow"/></svg></a></article>
+        <button class="button reference-button" id="reference"><svg><use href="#i-grid"/></svg>Ustaw wynik jako punkt odniesienia</button><p class="reference-caption" id="reference-caption">Zmiany porównujemy z wczytanym przykładem.</p>
+      </div>
+    </div>
+  </section>
+  <section id="straty" class="section">
+    <div class="section-heading"><div><div class="eyebrow">02 / EKSPERYMENT</div><h2>Zasymuluj stratę</h2><p>Dodaj zdarzenie i obserwuj, który wskaźnik reaguje.</p></div><button id="undo" class="button button-light" disabled><svg><use href="#i-reset"/></svg>Cofnij stratę</button></div>
+    <div class="scenario-grid">
+      <article class="scenario-card"><span class="scenario-code amber">A · CZAS</span><svg class="scenario-icon"><use href="#i-box"/></svg><h3>Brak materiału</h3><p>Maszyna czeka na dostawę. Plan produkcji nadal obowiązuje.</p><label for="material-amount">Czas oczekiwania</label><div class="scenario-input"><input id="material-amount" type="number" value="15" min="1" step="1"><span>min</span></div><button class="button scenario-button" data-scenario="material">Dodaj stratę<svg><use href="#i-arrow"/></svg></button></article>
+      <article class="scenario-card"><span class="scenario-code amber">A · CZAS</span><svg class="scenario-icon"><use href="#i-clock"/></svg><h3>Postój maszyny</h3><p>Awaria zatrzymuje produkcję w zaplanowanym czasie.</p><label for="stop-amount">Długość postoju</label><div class="scenario-input"><input id="stop-amount" type="number" value="30" min="1" step="1"><span>min</span></div><button class="button scenario-button" data-scenario="stop">Dodaj stratę<svg><use href="#i-arrow"/></svg></button></article>
+      <article class="scenario-card"><span class="scenario-code blue">P · PRĘDKOŚĆ</span><svg class="scenario-icon"><use href="#i-speed"/></svg><h3>Wolniejsza praca</h3><p>Maszyna pracuje tyle samo minut, ale produkuje wolniej.</p><label for="speed-amount">Spadek prędkości o</label><div class="scenario-input"><input id="speed-amount" type="number" value="10" min="0.1" max="100" step="0.1"><span>%</span></div><button class="button scenario-button" data-scenario="speed">Dodaj stratę<svg><use href="#i-arrow"/></svg></button></article>
+      <article class="scenario-card"><span class="scenario-code violet">Q · JAKOŚĆ</span><svg class="scenario-icon"><use href="#i-check"/></svg><h3>Więcej braków</h3><p>Łączna produkcja jest taka sama. Mniej sztuk spełnia wymagania.</p><label for="quality-amount">Spadek jakości o</label><div class="scenario-input"><input id="quality-amount" type="number" value="2" min="0.1" max="100" step="0.1"><span>p.p.</span></div><button class="button scenario-button" data-scenario="quality">Dodaj stratę<svg><use href="#i-arrow"/></svg></button></article>
+    </div>
+    <div class="scenario-result" id="scenario-result" aria-live="polite"><div class="result-mark"><svg><use href="#i-info"/></svg></div><div><strong>Każda strata ma swoją historię.</strong><p>Wybierz zdarzenie powyżej. Zobaczysz porównanie przed i po oraz wyjaśnienie zmiany.</p></div></div>
+    <div class="history-panel panel" id="history-panel" hidden><div class="panel-header"><h3>Przed i po zdarzeniu</h3><span class="mini-badge" id="history-count"></span></div><div class="table-scroll"><table><caption class="sr-only">Zmiany wskaźników po ostatnim zdarzeniu</caption><thead><tr><th>Wskaźnik</th><th>Przed</th><th>Po</th><th>Zmiana</th></tr></thead><tbody id="comparison-body"></tbody></table></div></div>
+    <p class="section-footnote">Model postojów zachowuje prędkość w czasie pracy i udział dobrych sztuk, z dokładnością do zaokrągleń. Scenariusze sumują się. Pełne zatrzymanie daje OEE = 0, a P i Q stają się nieokreślone.</p>
+  </section>
+  <section id="cwiczenie" class="section">
+    <div class="section-heading"><div><div class="eyebrow">03 / OD DANYCH DO DECYZJI</div><h2>Najniższy wynik. I co dalej?</h2><p>Krótka dyskusja, zanim zaczniemy poprawiać proces.</p></div><span class="mini-badge">3–5 min</span></div>
+    <article class="exercise-panel"><div class="exercise-intro"><span class="exercise-label">PYTANIE DO GRUPY</span><h3>Co warto przeanalizować przed poprawą najniższego wskaźnika?</h3><p id="exercise-context"></p><div class="exercise-number">?</div></div><div class="exercise-work"><label for="reflection">Wasza hipoteza</label><textarea id="reflection" rows="3" placeholder="Jakie dane i przyczyny sprawdzicie? Co może ograniczać poprawę?"></textarea><p class="local-note">Notatka zostaje tylko w tej otwartej sesji.</p><button class="button button-primary" id="reveal" aria-expanded="false" aria-controls="exercise-answer">Pokaż tropy do dyskusji<svg><use href="#i-arrow"/></svg></button><div id="exercise-answer" hidden><ul><li><strong>Przyczyny i pomiar:</strong> które zdarzenia tworzą stratę, jak często występują i czy dane są wiarygodne?</li><li><strong>Możliwość poprawy:</strong> jaki jest koszt, wykonalność i rzeczywisty wpływ działania na OEE?</li><li><strong>Cały proces:</strong> czy kolejne stanowiska i dostawy nadążą? Czy to wąskie gardło?</li><li><strong>Ludzie i jakość:</strong> czy zmiana jest bezpieczna, nie zwiększa obciążenia i liczby wad?</li></ul><div class="answer-takeaway">Najniższy wskaźnik jest sygnałem do analizy. Priorytet wybieramy na podstawie przyczyn i efektu dla całego procesu.</div></div></div></article>
+  </section>
+  <section id="metodyka" class="section method-section">
+    <div class="section-heading"><div><div class="eyebrow">04 / POD MASKĄ WSKAŹNIKÓW</div><h2>Proste wzory. Ważne założenia.</h2></div><button id="formulas-toggle" class="button button-light" aria-pressed="false">Pokaż podstawienie danych</button></div>
+    <div class="formula-grid"><article><span class="metric-letter amber">A</span><h3>Dostępność</h3><p>czas pracy / czas planowany</p><code id="formula-A"></code></article><article><span class="metric-letter blue">P</span><h3>Wydajność</h3><p>sztuki / (czas pracy × prędkość idealna)</p><code id="formula-P"></code></article><article><span class="metric-letter violet">Q</span><h3>Jakość</h3><p>dobre sztuki / wszystkie sztuki</p><code id="formula-Q"></code></article><article><span class="metric-letter green">OEE</span><h3>Efektywność całkowita</h3><p>A × P × Q</p><code id="formula-OEE"></code></article></div>
+    <div class="method-notes"><p><strong>Jedna podstawa czasu.</strong> Czas planowany nie obejmuje okresów, w których nie zamierzamy produkować. Oczekiwanie na materiał i awaria w jego obrębie zmniejszają A. Krótkie zatrzymania zaliczane do czasu pracy ujawnią się w P — nie odejmuj tej samej straty dwa razy.</p><p><strong>Spójne liczniki.</strong> Rzeczywista prędkość to średnia w czasie pracy, razem z przypisanymi mu mikroprzestojami. Ręczna edycja czasu i liczników zachowuje pozostałe dane, więc może zmienić kilka wskaźników. Dobre sztuki nie obejmują wyrobów wymagających naprawy.</p><p><strong>Sytuacje graniczne.</strong> Nie dzielimy przez zero. Bez produkcji Q nie jest określone; bez czasu pracy także P. OEE = dobre sztuki / (czas planowany × prędkość idealna) pozwala wtedy wskazać 0%. P powyżej 100% sygnalizuje konieczność sprawdzenia danych. Procenty mnożymy jako ułamki.</p></div>
+    <div class="method-source">Podstawa wzorów: <a href="https://www.oee.com/calculating-oee/" target="_blank" rel="noopener noreferrer">Vorne / OEE.com — Calculating OEE ↗</a><span>Wyniki zaokrąglane wyłącznie do wyświetlania.</span></div>
+  </section>
+  <footer><span class="footer-brand">MES <span>/</span> LABORATORIUM OEE</span><span>Eksperymentuj. Pytaj. Wyciągaj wnioski.</span><a href="#symulator">Wróć do symulatora ↑</a></footer>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+<div class="sr-only" id="live-summary" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
